@@ -2,7 +2,15 @@
   "name": "pi-squeeze",
   "version": "0.4.1",
   "description": "Shrinks bash output before it reaches the agent's context: native compactors for git, search, listings, tests, builds (cargo, gradle, Maven, javac, Xcode, tsc, docker), Android (adb, lint, detekt), linters, package installs and logs, plus rtk when installed. Full output stays one temp file away.",
-  "keywords": ["pi-package", "pi-extension", "pi", "tokens", "context", "compaction", "rtk"],
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi",
+    "tokens",
+    "context",
+    "compaction",
+    "rtk"
+  ],
   "license": "MIT",
   "author": "Sorin Albu-Irimies",
   "repository": {
@@ -10,9 +18,15 @@
     "url": "git+https://github.com/sorinirimies/pi-squeeze.git"
   },
   "homepage": "https://github.com/sorinirimies/pi-squeeze#readme",
-  "files": ["extensions", "README.md", "LICENSE"],
+  "files": [
+    "extensions",
+    "README.md",
+    "LICENSE"
+  ],
   "pi": {
-    "extensions": ["./extensions/squeeze.ts"]
+    "extensions": [
+      "./extensions/squeeze.ts"
+    ]
   },
   "scripts": {
     "test": "bun test",
@@ -23,8 +37,10 @@
     "@earendil-works/pi-coding-agent": "*"
   },
   "overrides": {
-    "undici": "8.12.3",
-    "minimatch": "11.0.3"
+    "undici": "8.14.0",
+    "minimatch": "11.0.10",
+    "cross-spawn": "7.1.2",
+    "@stablelib/ed25519": "2.1.1"
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "^1.6.0",
