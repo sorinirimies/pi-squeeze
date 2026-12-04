@@ -3,6 +3,35 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.4.2](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.2) — 2026-12-04
+
+
+### 🐛 Fixes
+
+- **ci:** Override vulnerable transitive deps for security audit ([`53bb2f4`](https://github.com/sorinirimies/pi-squeeze/commit/53bb2f49a67cc36b2685ef43d026f84f3bdc2995))
+
+### 🔧 Build & CI
+
+- **deps:** Bump taiki-e/install-action from 2.88.1 to 2.90.3 (#4) ([`cd123d6`](https://github.com/sorinirimies/pi-squeeze/commit/cd123d61ebcb5b37c08422bdd741051bfb59ba93))
+- **deps:** Bump Gitea workflow actions ([`9f4e4da`](https://github.com/sorinirimies/pi-squeeze/commit/9f4e4da95dd889f5fff26985b820ba1b3d80742d))
+- **deps:** Bump taiki-e/install-action from 2.90.3 to 2.90.6 (#6) ([`15b21d3`](https://github.com/sorinirimies/pi-squeeze/commit/15b21d340563d052da29f86b7f3dd390e7c881bb))
+- **deps:** Bump hustcer/setup-nu from 3.29 to 3.30 (#5) ([`b95d565`](https://github.com/sorinirimies/pi-squeeze/commit/b95d5654c6f2cc27ff309cdcffbbefdee27b38d7))
+- **deps:** Bump Gitea workflow actions ([`ee05c44`](https://github.com/sorinirimies/pi-squeeze/commit/ee05c44f1996ac8b01054769fdfa3659fbb060e9))
+- **deps:** Open an issue when the nightly fails; fix header comment ([`6fa054c`](https://github.com/sorinirimies/pi-squeeze/commit/6fa054c1aa3e351be765e7f194b576fa6dc13d0d))
+- **deps:** Move the nightly failure notice into scripts/ci/notify_failure.nu ([`db75d83`](https://github.com/sorinirimies/pi-squeeze/commit/db75d83525805c2070f806c784b4ffe3d332a86a))
+- **deps:** Bump taiki-e/install-action from 2.90.6 to 2.90.11 (#8) ([`f2287c3`](https://github.com/sorinirimies/pi-squeeze/commit/f2287c30459ad413835ac7693531ae1490f78663))
+- **deps:** Bump Gitea workflow actions ([`ae50b59`](https://github.com/sorinirimies/pi-squeeze/commit/ae50b598047f3a813d267e73731282329f50dd1c))
+
+### 🧹 Chores
+
+- Nightly dev-tooling lockfile update 2026-11-12 (not released) ([`7d5ed46`](https://github.com/sorinirimies/pi-squeeze/commit/7d5ed464e67ead8e90983da530ae01d2f3002e83))
+- Nightly dev-tooling lockfile update 2026-11-13 (not released) ([`51c5e13`](https://github.com/sorinirimies/pi-squeeze/commit/51c5e1385e14a192a5bfdfcd14ad729e4fb01f80))
+- Nightly dev-tooling lockfile update 2026-11-17 (not released) ([`5c6baf6`](https://github.com/sorinirimies/pi-squeeze/commit/5c6baf638ff8aed8ee6db6115ddfb5b7da523d57))
+- Nightly dev-tooling lockfile update 2026-11-18 (not released) ([`505792a`](https://github.com/sorinirimies/pi-squeeze/commit/505792a85e0e8a127dee0193871a2c63c03cbb56))
+- Nightly dev-tooling lockfile update 2026-11-20 (not released) ([`4b49c0f`](https://github.com/sorinirimies/pi-squeeze/commit/4b49c0fc4092c337b5a76c95ec214a2a1b5567e7))
+- Nightly dev-tooling lockfile update 2026-11-21 (not released) ([`a75c4ef`](https://github.com/sorinirimies/pi-squeeze/commit/a75c4eff7a309a30476bbf0e2ae99fa8f9fe6aa4))
+- Nightly dev-tooling lockfile update 2026-11-22 (not released) ([`8b69a4f`](https://github.com/sorinirimies/pi-squeeze/commit/8b69a4fc800a873a952b50a58363e147a4e138f1))
+- Nightly dev-tooling lockfile update 2026-11-24 (not released) ([`7a24a52`](https://github.com/sorinirimies/pi-squeeze/commit/7a24a52785a8a146253f0fe871d1aa550b4f4d0a))
 ## [0.4.1](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.1) — 2026-11-11
 
 
