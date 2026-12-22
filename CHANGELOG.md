@@ -3,6 +3,36 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.4.3](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.3) — 2026-12-22
+
+
+### ✨ Features
+
+- Add RTK-first routing mode ([`17ab119`](https://github.com/sorinirimies/pi-squeeze/commit/17ab11943a0c55de5fe53a1b8cb8df55e880ced9))
+- Prefer RTK automatically when installed ([`c71fb5b`](https://github.com/sorinirimies/pi-squeeze/commit/c71fb5b6667fb0d5ef8a1117762e6805aaf66462))
+
+### 🐛 Fixes
+
+- Update semver to address ReDoS advisory ([`a6461ef`](https://github.com/sorinirimies/pi-squeeze/commit/a6461ef35ec9dabb3ec2f5bd633eaf046e9eb589))
+
+### 🔧 Build & CI
+
+- Add gitea-microlab remote to justfile and remotes script ([`586a0d1`](https://github.com/sorinirimies/pi-squeeze/commit/586a0d1f4ca1f63905948d1d476ce65319439107))
+- Cancel superseded runs (concurrency group) ([`5d1d623`](https://github.com/sorinirimies/pi-squeeze/commit/5d1d623f664cf748e3652ba7b22cda85492325ff))
+- Run macOS nightly in macos.yml, not on every push ([`a04a43f`](https://github.com/sorinirimies/pi-squeeze/commit/a04a43f23108ae40ce15be9eae29f2bcaccec8f9))
+- Mirror the default branch and tags to Codeberg ([`6f9da99`](https://github.com/sorinirimies/pi-squeeze/commit/6f9da999daf4fe83d2c0ba51c4c57c780080f371))
+- **deps:** Bump Gitea workflow actions ([`928c314`](https://github.com/sorinirimies/pi-squeeze/commit/928c314586dcee01659438b0b17ae97f7370ab05))
+- Move Codeberg mirror push into a tested nu script ([`dc815ba`](https://github.com/sorinirimies/pi-squeeze/commit/dc815baec68896867360cce342ad54dc39e18a33))
+- **deps:** Bump taiki-e/install-action from 2.90.11 to 2.90.17 (#10) ([`87fdedc`](https://github.com/sorinirimies/pi-squeeze/commit/87fdedcc432968f86e1e13b29b6f7956ede353d9))
+- **deps:** Bump taiki-e/install-action from 2.90.17 to 2.90.19 (#11) ([`3169814`](https://github.com/sorinirimies/pi-squeeze/commit/3169814b08fd22455fa54160c279d9616af9663b))
+- **deps:** Bump Gitea workflow actions ([`4104b37`](https://github.com/sorinirimies/pi-squeeze/commit/4104b37cce47ad0cc4caec67b86c53f1645f48e9))
+- **deps:** Bump taiki-e/install-action from 2.90.19 to 2.91.3 (#12) ([`8b26d45`](https://github.com/sorinirimies/pi-squeeze/commit/8b26d45a29be516e6a43daf6ba806c929411be7c))
+- **deps:** Bump Gitea workflow actions ([`4fac4e3`](https://github.com/sorinirimies/pi-squeeze/commit/4fac4e35d653c74c55ed03fdc8dbf1b833782485))
+
+### 🧹 Chores
+
+- Restore .codegraph/.gitignore (removed by mistake in the previous commit) ([`5466725`](https://github.com/sorinirimies/pi-squeeze/commit/54667250df8509aed7b0070e962633656fa55287))
+- **license:** Dual license under MIT OR Apache-2.0 ([`ffce13b`](https://github.com/sorinirimies/pi-squeeze/commit/ffce13bf4c3c9b7014e35da860deab6418fd3e8e))
 ## [0.4.2](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.2) — 2026-12-04
 
 
