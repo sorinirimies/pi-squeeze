@@ -8,6 +8,7 @@
 // One property per parser or pure function: assert what must ALWAYS hold, not one example.
 import { describe, expect, it } from "bun:test";
 import { compact } from "../extensions/core/compact.ts";
+import { resetRtk, rewrite, useRunner } from "../extensions/core/rtk.ts";
 import { parse, tokenize } from "../extensions/core/command.ts";
 import { compactAudit } from "../extensions/core/audit.ts";
 import { compactGradle } from "../extensions/core/gradle.ts";
@@ -90,6 +91,19 @@ function line(r: () => number): string {
 const doc = (r: () => number) => Array.from({ length: Math.floor(r() * 60) }, () => line(r)).join("\n");
 
 describe("fuzz", () => {
+	fuzz("RTK-first never rewrites generated shell pipelines and redirects", (r) => {
+		const command = `rg -n key${Math.floor(r() * 1_000_000)} src ${pick(r, ["| head", "> result", "&& git status", "; echo done"])}`;
+		let called = false;
+		useRunner(() => (called = true, { status: 0, stdout: "rtk rg" }));
+		resetRtk();
+		try {
+			expect(rewrite(command, true)).toBeUndefined();
+			expect(called).toBe(false);
+		} finally {
+			useRunner();
+			resetRtk();
+		}
+	});
 	fuzz("compactors never throw, whatever the input", (r) => {
 		const d = doc(r);
 		compactRg(d);

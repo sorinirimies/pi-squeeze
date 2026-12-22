@@ -1,17 +1,18 @@
 /** `/squeeze ...`: parsing and argument completion. Pure: the handler in squeeze.ts acts on the result. */
 import { KINDS, type Kind } from "../core/compact.ts";
+import { RTK_MODES, type RtkMode } from "../core/config.ts";
 
 export type Command =
 	| { kind: "status" }
 	| { kind: "on" }
 	| { kind: "off" }
 	| { kind: "compactor"; compactor: Kind; on: boolean }
-	| { kind: "rtk"; on: boolean }
+	| { kind: "rtk"; mode: RtkMode }
 	| { kind: "min"; chars: number }
 	| { kind: "invalid"; message: string };
 
 
-export const USAGE = `Usage: /squeeze [status] · on · off · ${KINDS.join("|")}|rtk <on|off> · min <chars>`;
+export const USAGE = `Usage: /squeeze [status] · on · off · ${KINDS.join("|")} <on|off> · rtk <native|prefer|off> · min <chars>`;
 
 export function parseCommand(args: string | undefined): Command {
 	const [cmd, p1] = (args ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -31,8 +32,10 @@ export function parseCommand(args: string | undefined): Command {
 				? { kind: "min", chars: n }
 				: { kind: "invalid", message: "Usage: /squeeze min <chars> (100 to 1000000)" };
 		}
-		case "rtk":
-			return p1 === "on" || p1 === "off" ? { kind: "rtk", on: p1 === "on" } : { kind: "invalid", message: "Usage: /squeeze rtk <on|off>" };
+		case "rtk": {
+			const mode = p1 === "on" ? "native" : RTK_MODES.find((m) => m === p1);
+			return mode ? { kind: "rtk", mode } : { kind: "invalid", message: "Usage: /squeeze rtk <native|prefer|off> (on = native)" };
+		}
 		default:
 			if ((KINDS as readonly string[]).includes(cmd)) {
 				return p1 === "on" || p1 === "off"
@@ -63,7 +66,7 @@ const TOP_LEVEL: CompletionItem[] = [
 	{ value: "build ", label: "build", description: "cargo build/clippy/audit, tsc and gradle, errors kept and warnings grouped (on or off)" },
 	{ value: "tree ", label: "tree", description: "cargo tree, tree and eza --tree cut below a depth (on or off)" },
 	{ value: "generic ", label: "generic", description: "ANSI codes, progress frames and repeated lines in any output (on or off)" },
-	{ value: "rtk ", label: "rtk", description: "Rewrite git, cargo, docker… through rtk, when installed (on or off)" },
+	{ value: "rtk ", label: "rtk", description: "Choose native-first, RTK-first, or off" },
 	{ value: "min ", label: "min", description: "Smallest output to compact, in characters" },
 ];
 
@@ -71,10 +74,12 @@ const TOP_LEVEL: CompletionItem[] = [
 export function completions(prefix: string): CompletionItem[] | null {
 	const text = (prefix ?? "").toLowerCase().replace(/^\s+/, "");
 	const kind = [...KINDS, "rtk"].find((k) => text.startsWith(`${k} `));
-	const pool: CompletionItem[] = kind
+	const pool: CompletionItem[] = kind === "rtk"
+		? [...RTK_MODES, "on"].map((mode) => ({ value: `rtk ${mode}`, label: mode }))
+		: kind
 		? [
-				{ value: `${kind} on`, label: "on", description: kind === "rtk" ? "Rewrite commands through rtk" : `Compact ${kind} output` },
-				{ value: `${kind} off`, label: "off", description: kind === "rtk" ? "Run commands as written" : `Leave ${kind} output alone` },
+				{ value: `${kind} on`, label: "on", description: `Compact ${kind} output` },
+				{ value: `${kind} off`, label: "off", description: `Leave ${kind} output alone` },
 			]
 		: TOP_LEVEL;
 	const out = pool.filter((i) => i.value.startsWith(text));

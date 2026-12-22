@@ -6,6 +6,12 @@ import { optionsOf } from "../extensions/core/config.ts";
 import { clampInt, configPath, DEFAULT_CONFIG, loadConfig, readConfig, resolveAgentDir, sanitizeConfig, saveConfig } from "../extensions/core/config.ts";
 
 describe("sanitizeConfig", () => {
+	test("migrates boolean RTK settings and persists all routing modes", () => {
+		expect(sanitizeConfig({ rtk: true }).rtk).toBe("native");
+		expect(sanitizeConfig({ rtk: false }).rtk).toBe("off");
+		for (const mode of ["native", "prefer", "off"] as const) expect(sanitizeConfig({ rtk: mode }).rtk).toBe(mode);
+	});
+
 	test("anything that is not an object gives the defaults", () => {
 		for (const raw of [undefined, null, 5, "x", [], [1]]) expect(sanitizeConfig(raw)).toEqual(DEFAULT_CONFIG);
 	});
@@ -18,7 +24,7 @@ describe("sanitizeConfig", () => {
 			logMissed: false,
 			missedChars: 400,
 			maxRatio: 0.5,
-			rtk: true,
+			rtk: "native",
 			kinds: { search: true, paths: false, listing: true, diff: true, tests: true, git: true, build: true, lint: true, install: true, logs: true, tree: true, generic: true },
 			minChars: 100,
 			lineChars: 4000,

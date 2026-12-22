@@ -61,8 +61,8 @@ It only touches output it fully understands, and otherwise passes it through unc
 | `adb logcat` (`threadtime`, `time`, `brief`) | as logs above; with `adb -s <serial>` too |
 | `… \| tail -50`, `… \| head -n 20` | the command before the pipe picks the compactor |
 | anything else | colour codes dropped, progress bars (`\r`) keep their last frame, 4+ identical lines become `line  [×N]`, 3+ blank lines become one. Never for `cat`, `head`, `jq`, `curl`… (content commands) |
-| `git`, `cargo`, `docker`… | rewritten through [rtk](https://github.com/rtk-ai/rtk) when it is installed (switch: `/squeeze rtk off`) |
-| `rtk rg …`, `rtk git diff`… | run plain again when a native compactor handles the command (typed by the model or rewritten by another extension), so the native compactor gets the output |
+| `git`, `cargo`, `docker`… | rewritten through [rtk](https://github.com/rtk-ai/rtk) when installed, subject to the routing mode below |
+| `rtk rg …`, `rtk git diff`… | in the default `native` mode only, run plain again when a native compactor handles the command |
 
 Output with a marker of its own (a `tsc` error list, a gradle or Maven build, `javac` errors, a JVM stack trace, a `uiautomator` dump, a `bun test` run, rustc diagnostics) is recognised whatever ran it: `just check`, `npm run build`, `make test`, `… 2>&1`.
 A **failed** command is compacted too, but only for test and build output, where the errors are the point.
@@ -83,8 +83,12 @@ Safety rules:
 | `/squeeze` or `/squeeze status` | the settings, this session's savings, and the all-time savings by compactor and command plus the biggest outputs no compactor took |
 | `/squeeze [on\|off]` | switch everything |
 | `/squeeze [search\|paths\|listing\|diff\|tests\|git\|build\|lint\|install\|logs\|tree\|generic] [on\|off]` | switch one compactor |
-| `/squeeze rtk [on\|off]` | rewrite git, cargo, docker… through [rtk](https://github.com/rtk-ai/rtk), when installed |
+| `/squeeze rtk [native\|prefer\|off]` | native-first (default), RTK-first, or disable automatic routing; `on` is an alias for `native` |
 | `/squeeze min <chars>` | smallest output worth compacting (default 400) |
+
+To use RTK more often, run `/squeeze rtk prefer`. Squeeze then asks `rtk rewrite` first, including for commands its native compactors handle; when RTK is missing or declines, native compaction remains available. The mode persists across sessions. Explicit `rtk` commands are preserved in `prefer` and `off`; `off` disables automatic RTK rewriting, not native compaction. Existing `rtk: true` and `rtk: false` settings migrate to `native` and `off` respectively. `rtk on` remains an alias for `native`.
+
+RTK-first skips shell pipelines, redirections and common machine-readable flags; exact file reads are never automatically converted to `rtk read`. RTK can itself elide output before squeeze sees it, so squeeze's full-output file cannot recover content RTK removed. Compare RTK and native modes on representative tasks instead of optimizing the reported gain alone. RTK keeps its own savings; `/squeeze status` reports the active mode and squeeze's savings.
 
 Settings are remembered in `<pi agent dir>/squeeze.json` (`PI_CODING_AGENT_DIR`, else `~/.pi/agent`); it also holds
 `lineChars`, `perGroup` and `total`, the limits of a compacted result, `maxRatio` (a result is used only when at most this share

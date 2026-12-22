@@ -21,7 +21,7 @@ import { emptyStats, record, saved, summary, tokens } from "./core/stats.ts";
 type StatusUi = { ui: { setStatus(key: string, text: string): void } };
 
 export const settingsText = (c: Config): string =>
-	[c.enabled ? "on" : "off", `rtk ${c.rtk ? "on" : "off"}`, ...KINDS.map((k) => `${k} ${c.kinds[k] ? "on" : "off"}`), `min ${c.minChars} chars`].join(" · ");
+	[c.enabled ? "on" : "off", `rtk ${c.rtk}`, ...KINDS.map((k) => `${k} ${c.kinds[k] ? "on" : "off"}`), `min ${c.minChars} chars`].join(" · ");
 
 export default function (pi: ExtensionAPI) {
 	let config: Config = { ...DEFAULT_CONFIG, kinds: { ...DEFAULT_CONFIG.kinds } };
@@ -45,15 +45,21 @@ export default function (pi: ExtensionAPI) {
 		if (!config.enabled || event.toolName !== "bash") return;
 		const input = event.input as { command?: unknown };
 		if (typeof input.command !== "string") return;
-		// `rtk rg …` for a command a native compactor handles: run it plain, the compactor does better.
-		const plain = unwrapRtk(input.command);
-		if (plain) {
-			input.command = plain;
-			return;
+		try {
+			// Native-first retains the historical preference; other modes preserve explicit RTK.
+			if (config.rtk === "native") {
+				const plain = unwrapRtk(input.command);
+				if (plain) {
+					input.command = plain;
+					return;
+				}
+			}
+			if (config.rtk === "off" || /^(?:\s*cd\s+(?:"[^"]*"|'[^']*'|[^\s;&|]+)\s*(?:&&|;)\s*)?\s*rtk\b/.test(input.command)) return;
+			const rewritten = rewrite(input.command, config.rtk === "prefer");
+			if (rewritten) input.command = rewritten;
+		} catch {
+			// A failed router must never prevent the original command from running.
 		}
-		if (!config.rtk) return;
-		const rewritten = rewrite(input.command);
-		if (rewritten) input.command = rewritten;
 	});
 
 	pi.on("tool_result", async (event, ctx) => {
@@ -95,7 +101,7 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	pi.registerCommand("squeeze", {
-		description: "pi-squeeze: status, on, off, <compactor>|rtk on|off, min <chars>",
+		description: "pi-squeeze: status, on, off, <compactor> on|off, rtk native|prefer|off, min <chars>",
 		getArgumentCompletions: (prefix: string) => completions(prefix),
 		handler: async (args, ctx) => {
 			const cmd = parseCommand(args);
@@ -119,9 +125,9 @@ export default function (pi: ExtensionAPI) {
 					ctx.ui.notify(`squeeze ${cmd.kind}`, "info");
 					return;
 				case "rtk":
-					config.rtk = cmd.on;
+					config.rtk = cmd.mode;
 					await persist();
-					ctx.ui.notify(`squeeze: rtk ${cmd.on ? "on" : "off"}`, "info");
+					ctx.ui.notify(`squeeze: rtk ${cmd.mode}`, "info");
 					return;
 				case "compactor":
 					config.kinds[cmd.compactor] = cmd.on;

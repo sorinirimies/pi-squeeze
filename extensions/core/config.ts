@@ -9,6 +9,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { KINDS, type Kind } from "./compact.ts";
 
+export const RTK_MODES = ["native", "prefer", "off"] as const;
+export type RtkMode = (typeof RTK_MODES)[number];
+
 export interface Config {
 	/** Master switch: when false nothing is compacted. */
 	enabled: boolean;
@@ -24,8 +27,8 @@ export interface Config {
 	maxRatio: number;
 	/** Which compactors run. */
 	kinds: Record<Kind, boolean>;
-	/** Rewrite commands to their `rtk` form (git, cargo, docker, …) when the rtk binary is installed. */
-	rtk: boolean;
+	/** Native-first, RTK-first, or no automatic RTK routing. */
+	rtk: RtkMode;
 	/** Output shorter than this many characters is never touched. */
 	minChars: number;
 	/** Longest line kept whole in search results. */
@@ -43,7 +46,7 @@ export const DEFAULT_CONFIG: Config = {
 	logMissed: true,
 	missedChars: 2000,
 	maxRatio: 0.9,
-	rtk: true,
+	rtk: "native",
 	kinds: Object.fromEntries(KINDS.map((k) => [k, true])) as Record<Kind, boolean>,
 	minChars: 400,
 	lineChars: 240,
@@ -67,7 +70,7 @@ export function sanitizeConfig(raw: unknown): Config {
 		logMissed: bool(r.logMissed, d.logMissed),
 		missedChars: clampInt(r.missedChars, 400, 10_000_000, d.missedChars),
 		maxRatio: typeof r.maxRatio === "number" && Number.isFinite(r.maxRatio) ? Math.min(1, Math.max(0.5, r.maxRatio)) : d.maxRatio,
-		rtk: bool(r.rtk, d.rtk),
+		rtk: r.rtk === true ? "native" : r.rtk === false ? "off" : RTK_MODES.find((mode) => mode === r.rtk) ?? d.rtk,
 		kinds: Object.fromEntries(KINDS.map((kind) => [kind, bool(k[kind], d.kinds[kind])])) as Record<Kind, boolean>,
 		minChars: clampInt(r.minChars, 100, 1_000_000, d.minChars),
 		lineChars: clampInt(r.lineChars, 40, 4000, d.lineChars),
