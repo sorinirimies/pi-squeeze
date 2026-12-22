@@ -3,6 +3,12 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.4.4](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.4) — 2026-12-22
+
+
+### 🔧 Build & CI
+
+- **deps:** Bump actions/setup-node from 7.1.0 to 7.2.0 (#9) ([`7dbfee0`](https://github.com/sorinirimies/pi-squeeze/commit/7dbfee0ec83a4359d8de9b77303220cd9b93d52f))
 ## [0.4.3](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.3) — 2026-12-22
 
 
