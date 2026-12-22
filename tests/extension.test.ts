@@ -114,7 +114,7 @@ describe("extension", () => {
 		await hooks.tool_result!(result("rg -n import extensions"), ctx);
 		await commands.squeeze!.handler("", ctx);
 		await commands.squeeze!.handler("bogus", ctx);
-		expect(ctx.notes[0]![0]).toMatch(/^squeeze on · rtk on · search on · paths on · listing on · diff on · tests on · git on · build on · lint on · install on · logs on · tree on · generic on · min 400 chars\nsqueeze: 1 outputs compacted/);
+		expect(ctx.notes[0]![0]).toMatch(/^squeeze on · rtk prefer · search on · paths on · listing on · diff on · tests on · git on · build on · lint on · install on · logs on · tree on · generic on · min 400 chars\nsqueeze: 1 outputs compacted/);
 		expect(ctx.notes[1]![1]).toBe("warning");
 	});
 
@@ -191,9 +191,10 @@ describe("extension", () => {
 			useRunner();
 		});
 
-		test("never rewrites what a native compactor handles, other tools, or odd input", async () => {
+		test("native mode skips commands it handles; other tools and odd input are ignored", async () => {
 			const seen = fake(0, "rtk whatever");
-			const { hooks } = load();
+			const { hooks, commands } = load();
+			await commands.squeeze!.handler("rtk native", fakeCtx());
 			const a = call("rg -n x src");
 			await hooks.tool_call!(a, fakeCtx());
 			await hooks.tool_call!(call("docker ps", "read"), fakeCtx());
@@ -204,9 +205,10 @@ describe("extension", () => {
 			useRunner();
 		});
 
-		test("unwraps rtk for a command a native compactor handles, even with rtk off", async () => {
+		test("unwraps RTK in native mode but preserves explicit RTK with routing off", async () => {
 			const seen = fake(0, "rtk whatever");
 			const { hooks, commands } = load();
+			await commands.squeeze!.handler("rtk native", fakeCtx());
 			const a = call("rtk rg -n x src");
 			await hooks.tool_call!(a, fakeCtx());
 			expect(a.input.command).toBe("rg -n x src");
@@ -216,13 +218,76 @@ describe("extension", () => {
 			await commands.squeeze!.handler("rtk off", fakeCtx());
 			const c = call("rtk git status");
 			await hooks.tool_call!(c, fakeCtx());
-			expect(c.input.command).toBe("git status");
+			expect(c.input.command).toBe("rtk git status");
 			const d = call("rtk docker ps");
 			await hooks.tool_call!(d, fakeCtx());
 			expect(d.input.command).toBe("rtk docker ps");
 			await commands.squeeze!.handler("rtk on", fakeCtx());
 			expect(seen).toEqual([]);
 			useRunner();
+		});
+
+		test("a fresh install routes native commands through RTK and preserves explicit RTK", async () => {
+			const seen = fake(0, "rtk rg -n x src");
+			const { hooks, commands } = load();
+			const ctx = fakeCtx();
+			await hooks.session_start!({}, ctx);
+			const ev = call("rg -n x src");
+			await hooks.tool_call!(ev, ctx);
+			expect(ev.input.command).toBe("rtk rg -n x src");
+			const explicit = call("rtk rg -n x src");
+			await hooks.tool_call!(explicit, ctx);
+			expect(explicit.input.command).toBe("rtk rg -n x src");
+			expect(seen).toEqual(["rg -n x src"]);
+			await commands.squeeze!.handler("rtk on", ctx);
+			expect(JSON.parse(readFileSync(configPath(), "utf8")).rtk).toBe("prefer");
+			const fresh = load();
+			await fresh.hooks.session_start!({}, ctx);
+			const again = call("rg -n x src");
+			await fresh.hooks.tool_call!(again, ctx);
+			expect(again.input.command).toBe("rtk rg -n x src");
+			rmSync(configPath(), { force: true });
+			useRunner();
+			resetRtk();
+		});
+
+		test("prefer falls back to native and protects reads, including after cd", async () => {
+			const { hooks, commands } = load();
+			const ctx = fakeCtx();
+			await commands.squeeze!.handler("rtk prefer", ctx);
+			fake(1, "");
+			const ev = call("rg -n import extensions");
+			await hooks.tool_call!(ev, ctx);
+			expect(ev.input.command).toBe("rg -n import extensions");
+			expect(await hooks.tool_result!(result(ev.input.command), ctx)).toBeDefined();
+			fake(0, "cd /w && rtk read foo.ts");
+			const read = call("cd /w && cat foo.ts");
+			await hooks.tool_call!(read, ctx);
+			expect(read.input.command).toBe("cd /w && cat foo.ts");
+			useRunner(() => { throw new Error("unavailable"); });
+			resetRtk();
+			const fails = call("rg -n x");
+			await hooks.tool_call!(fails, ctx);
+			expect(fails.input.command).toBe("rg -n x");
+			rmSync(configPath(), { force: true });
+			useRunner();
+			resetRtk();
+		});
+
+		test("prefer never rewrites pipelines, redirects or machine-readable output", async () => {
+			const seen = fake(0, "rtk anything");
+			const { hooks, commands } = load();
+			const ctx = fakeCtx();
+			await commands.squeeze!.handler("rtk prefer", ctx);
+			for (const command of ["rg -n x src | head -10", "git status > report", "rg --json x src", "git status --porcelain", "rg -l x src"]) {
+				const ev = call(command);
+				await hooks.tool_call!(ev, ctx);
+				expect(ev.input.command).toBe(command);
+			}
+			expect(seen).toEqual([]);
+			rmSync(configPath(), { force: true });
+			useRunner();
+			resetRtk();
 		});
 
 		test("a missing rtk binary is noticed once and then ignored", async () => {

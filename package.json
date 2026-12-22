@@ -1,6 +1,6 @@
 {
   "name": "pi-squeeze",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Shrinks bash output before it reaches the agent's context: native compactors for git, search, listings, tests, builds (cargo, gradle, Maven, javac, Xcode, tsc, docker), Android (adb, lint, detekt), linters, package installs and logs, plus rtk when installed. Full output stays one temp file away.",
   "keywords": [
     "pi-package",
@@ -11,7 +11,7 @@
     "compaction",
     "rtk"
   ],
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "author": "Sorin Albu-Irimies",
   "repository": {
     "type": "git",
@@ -21,7 +21,8 @@
   "files": [
     "extensions",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "LICENSE-APACHE"
   ],
   "pi": {
     "extensions": [
@@ -40,6 +41,7 @@
     "undici": "8.14.0",
     "minimatch": "11.0.10",
     "cross-spawn": "7.1.2",
+    "semver": "7.8.6",
     "@stablelib/ed25519": "2.1.1"
   },
   "devDependencies": {
