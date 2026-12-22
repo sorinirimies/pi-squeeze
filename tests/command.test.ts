@@ -26,7 +26,7 @@ describe("parseCommand", () => {
 
 	test("rtk switches on and off", () => {
 		expect(parseCommand("rtk off")).toEqual({ kind: "rtk", mode: "off" });
-		expect(parseCommand("rtk on")).toEqual({ kind: "rtk", mode: "native" });
+		expect(parseCommand("rtk on")).toEqual({ kind: "rtk", mode: "prefer" });
 		expect(parseCommand("rtk prefer")).toEqual({ kind: "rtk", mode: "prefer" });
 		expect(parseCommand("rtk native")).toEqual({ kind: "rtk", mode: "native" });
 		expect(parseCommand("rtk").kind).toBe("invalid");

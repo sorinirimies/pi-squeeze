@@ -33,7 +33,7 @@ export function parseCommand(args: string | undefined): Command {
 				: { kind: "invalid", message: "Usage: /squeeze min <chars> (100 to 1000000)" };
 		}
 		case "rtk": {
-			const mode = p1 === "on" ? "native" : RTK_MODES.find((m) => m === p1);
+			const mode = p1 === "on" ? "prefer" : RTK_MODES.find((m) => m === p1);
 			return mode ? { kind: "rtk", mode } : { kind: "invalid", message: "Usage: /squeeze rtk <native|prefer|off> (on = native)" };
 		}
 		default:

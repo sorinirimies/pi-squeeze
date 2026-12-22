@@ -7,7 +7,7 @@ import { clampInt, configPath, DEFAULT_CONFIG, loadConfig, readConfig, resolveAg
 
 describe("sanitizeConfig", () => {
 	test("migrates boolean RTK settings and persists all routing modes", () => {
-		expect(sanitizeConfig({ rtk: true }).rtk).toBe("native");
+		expect(sanitizeConfig({ rtk: true }).rtk).toBe("prefer");
 		expect(sanitizeConfig({ rtk: false }).rtk).toBe("off");
 		for (const mode of ["native", "prefer", "off"] as const) expect(sanitizeConfig({ rtk: mode }).rtk).toBe(mode);
 	});
@@ -24,7 +24,7 @@ describe("sanitizeConfig", () => {
 			logMissed: false,
 			missedChars: 400,
 			maxRatio: 0.5,
-			rtk: "native",
+			rtk: "prefer",
 			kinds: { search: true, paths: false, listing: true, diff: true, tests: true, git: true, build: true, lint: true, install: true, logs: true, tree: true, generic: true },
 			minChars: 100,
 			lineChars: 4000,
