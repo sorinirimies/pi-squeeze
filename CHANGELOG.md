@@ -3,6 +3,12 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.4.5](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.5) — 2026-12-23
+
+
+### 🐛 Fixes
+
+- **ci:** Reject stale dependency update artifacts ([`4a1851a`](https://github.com/sorinirimies/pi-squeeze/commit/4a1851aa7513a34dc418519c1b1244f944ee9d4c))
 ## [0.4.4](https://github.com/sorinirimies/pi-squeeze/releases/tag/v0.4.4) — 2026-12-22
 
 
